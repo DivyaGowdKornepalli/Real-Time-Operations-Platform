@@ -1,6 +1,8 @@
 
 import { useEffect, useState } from 'react'
 
+const API_URL = 'https://operations-platform-f5kn.onrender.com'
+
 function App() {
   const [devices, setDevices] = useState([])
   const [incidents, setIncidents] = useState([])
@@ -19,109 +21,76 @@ function App() {
     enabled: true,
   })
 
-  // Get all devices
   const getDevices = () => {
-    fetch('http://localhost:8080/api/devices')
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('Unable to fetch devices')
-        }
+    fetch(`${API_URL}/api/devices`)
+      .then(response => {
+        if (!response.ok) throw new Error('Unable to fetch devices')
         return response.json()
       })
-      .then((data) => {
-        console.log('Devices received:', data)
-        setDevices(data)
-      })
-      .catch((error) => console.log('Device Error:', error))
+      .then(data => setDevices(data))
+      .catch(error => console.log('Device Error:', error))
   }
 
-  // Get all incidents
   const getIncidents = () => {
-    fetch('http://localhost:8080/api/incidents')
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('Unable to fetch incidents')
-        }
+    fetch(`${API_URL}/api/incidents`)
+      .then(response => {
+        if (!response.ok) throw new Error('Unable to fetch incidents')
         return response.json()
       })
-      .then((data) => {
-        console.log('Incidents received:', data)
-        setIncidents(data)
-      })
-      .catch((error) => console.log('Incident Error:', error))
+      .then(data => setIncidents(data))
+      .catch(error => console.log('Incident Error:', error))
   }
 
-  // Get all events
   const getEvents = () => {
-    fetch('http://localhost:8080/api/events')
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('Unable to fetch events: ' + response.status)
-        }
+    fetch(`${API_URL}/api/events`)
+      .then(response => {
+        if (!response.ok) throw new Error('Unable to fetch events')
         return response.json()
       })
-      .then((data) => {
-        console.log('Events received:', data)
-        setEvents(data)
-      })
-      .catch((error) => console.log('Event Error:', error))
+      .then(data => setEvents(data))
+      .catch(error => console.log('Event Error:', error))
   }
 
-  // Get all alert rules
   const getRules = () => {
-    fetch('http://localhost:8080/api/rules')
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('Unable to fetch rules')
-        }
+    fetch(`${API_URL}/api/rules`)
+      .then(response => {
+        if (!response.ok) throw new Error('Unable to fetch rules')
         return response.json()
       })
-      .then((data) => {
-        console.log('Rules received:', data)
-        setRules(data)
-      })
-      .catch((error) => console.log('Rule Error:', error))
+      .then(data => setRules(data))
+      .catch(error => console.log('Rule Error:', error))
   }
 
-  // Acknowledge incident
   const acknowledgeIncident = (id) => {
-    fetch(`http://localhost:8080/api/incidents/${id}/acknowledge`, {
+    fetch(`${API_URL}/api/incidents/${id}/acknowledge`, {
       method: 'PUT',
     })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('Unable to acknowledge incident')
-        }
+      .then(response => {
+        if (!response.ok) throw new Error('Unable to acknowledge incident')
         getIncidents()
       })
-      .catch((error) => console.log('Error:', error))
+      .catch(error => console.log('Error:', error))
   }
 
-  // Resolve incident
   const resolveIncident = (id) => {
-    fetch(`http://localhost:8080/api/incidents/${id}/resolve`, {
+    fetch(`${API_URL}/api/incidents/${id}/resolve`, {
       method: 'PUT',
     })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('Unable to resolve incident')
-        }
+      .then(response => {
+        if (!response.ok) throw new Error('Unable to resolve incident')
         getIncidents()
       })
-      .catch((error) => console.log('Error:', error))
+      .catch(error => console.log('Error:', error))
   }
 
-  // Handle rule form changes
   const handleRuleChange = (event) => {
     const { name, value } = event.target
-
     setRule({
       ...rule,
       [name]: value,
     })
   }
 
-  // Create alert rule
   const createRule = (event) => {
     event.preventDefault()
 
@@ -137,17 +106,15 @@ function App() {
           : null,
     }
 
-    fetch('http://localhost:8080/api/rules', {
+    fetch(`${API_URL}/api/rules`, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(ruleData),
     })
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error('Unable to create alert rule')
-        }
+      .then(response => {
+        if (!response.ok) throw new Error('Unable to create alert rule')
         return response.json()
       })
       .then(() => {
@@ -167,13 +134,12 @@ function App() {
 
         getRules()
       })
-      .catch((error) => {
+      .catch(error => {
         console.log('Error:', error)
         alert(error.message)
       })
   }
 
-  // Load and refresh dashboard every 5 seconds
   useEffect(() => {
     getDevices()
     getIncidents()
@@ -190,47 +156,34 @@ function App() {
     return () => clearInterval(interval)
   }, [])
 
-  // Statistics
   const onlineDevices = devices.filter(
-    (device) => device.status === 'ONLINE'
+    device => device.status === 'ONLINE'
   ).length
 
   const offlineDevices = devices.filter(
-    (device) => device.status === 'OFFLINE'
+    device => device.status === 'OFFLINE'
   ).length
 
   const openIncidents = incidents.filter(
-    (incident) => incident.status === 'OPEN'
+    incident => incident.status === 'OPEN'
   ).length
 
   return (
     <div className="min-h-screen bg-slate-100">
-
-      {/* Navbar */}
       <nav className="bg-slate-900 text-white px-8 py-5 flex justify-between">
-        <h1 className="text-xl font-bold">
-          Operations Platform
-        </h1>
-
-        <span className="text-green-400">
-          ● Backend Connected
-        </span>
+        <h1 className="text-xl font-bold">Operations Platform</h1>
+        <span className="text-green-400">● Backend Connected</span>
       </nav>
 
       <div className="p-8">
-
         <h2 className="text-2xl font-bold text-slate-800 mb-6">
           Dashboard Overview
         </h2>
 
-        {/* Statistics */}
         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-
           <div className="bg-white p-6 rounded-xl shadow">
             <p className="text-slate-500">Total Devices</p>
-            <h3 className="text-3xl font-bold mt-2">
-              {devices.length}
-            </h3>
+            <h3 className="text-3xl font-bold mt-2">{devices.length}</h3>
           </div>
 
           <div className="bg-white p-6 rounded-xl shadow">
@@ -253,15 +206,10 @@ function App() {
               {openIncidents}
             </h3>
           </div>
-
         </div>
 
-        {/* Device Monitoring */}
         <div className="bg-white p-6 rounded-xl shadow mt-8">
-          <h2 className="text-xl font-bold mb-4">
-            Device Monitoring
-          </h2>
-
+          <h2 className="text-xl font-bold mb-4">Device Monitoring</h2>
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead className="bg-slate-100">
@@ -272,25 +220,15 @@ function App() {
                   <th className="p-3">Status</th>
                 </tr>
               </thead>
-
               <tbody>
-                {devices.map((device) => (
+                {devices.map(device => (
                   <tr key={device.id} className="border-b">
                     <td className="p-3">{device.deviceId}</td>
                     <td className="p-3">{device.deviceName}</td>
                     <td className="p-3">{device.location}</td>
-                    <td className="p-3">
-                      <span className={
-                        device.status === 'ONLINE'
-                          ? 'text-green-600 font-semibold'
-                          : 'text-red-600 font-semibold'
-                      }>
-                        {device.status}
-                      </span>
-                    </td>
+                    <td className="p-3">{device.status}</td>
                   </tr>
                 ))}
-
                 {devices.length === 0 && (
                   <tr>
                     <td colSpan="4" className="p-4 text-center">
@@ -303,12 +241,8 @@ function App() {
           </div>
         </div>
 
-        {/* Live Events */}
         <div className="bg-white p-6 rounded-xl shadow mt-8">
-          <h2 className="text-xl font-bold mb-4">
-            Live Events
-          </h2>
-
+          <h2 className="text-xl font-bold mb-4">Live Events</h2>
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead className="bg-slate-100">
@@ -321,9 +255,8 @@ function App() {
                   <th className="p-3">Timestamp</th>
                 </tr>
               </thead>
-
               <tbody>
-                {events.map((event) => (
+                {events.map(event => (
                   <tr key={event.id} className="border-b">
                     <td className="p-3">{event.eventId}</td>
                     <td className="p-3">{event.deviceId}</td>
@@ -341,7 +274,6 @@ function App() {
                     </td>
                   </tr>
                 ))}
-
                 {events.length === 0 && (
                   <tr>
                     <td colSpan="6" className="p-4 text-center">
@@ -354,19 +286,12 @@ function App() {
           </div>
         </div>
 
-        {/* Alert Rules */}
         <div className="bg-white p-6 rounded-xl shadow mt-8">
-          <h2 className="text-xl font-bold mb-6">
-            Alert Rules Management
-          </h2>
+          <h2 className="text-xl font-bold mb-6">Alert Rules Management</h2>
 
-          {/* Create Rule Form */}
           <form onSubmit={createRule} className="grid grid-cols-1 md:grid-cols-2 gap-4">
-
             <div>
-              <label className="block mb-2 font-medium">
-                Rule Name
-              </label>
+              <label className="block mb-2 font-medium">Rule Name</label>
               <input
                 type="text"
                 name="ruleName"
@@ -379,9 +304,7 @@ function App() {
             </div>
 
             <div>
-              <label className="block mb-2 font-medium">
-                Rule Type
-              </label>
+              <label className="block mb-2 font-medium">Rule Type</label>
               <select
                 name="ruleType"
                 value={rule.ruleType}
@@ -396,9 +319,7 @@ function App() {
 
             {rule.ruleType !== 'DEVICE_OFFLINE' && (
               <div>
-                <label className="block mb-2 font-medium">
-                  Event Type
-                </label>
+                <label className="block mb-2 font-medium">Event Type</label>
                 <input
                   type="text"
                   name="eventType"
@@ -414,9 +335,7 @@ function App() {
             {rule.ruleType === 'THRESHOLD' && (
               <>
                 <div>
-                  <label className="block mb-2 font-medium">
-                    Condition Field
-                  </label>
+                  <label className="block mb-2 font-medium">Condition Field</label>
                   <input
                     type="text"
                     name="conditionField"
@@ -429,9 +348,7 @@ function App() {
                 </div>
 
                 <div>
-                  <label className="block mb-2 font-medium">
-                    Operator
-                  </label>
+                  <label className="block mb-2 font-medium">Operator</label>
                   <select
                     name="operator"
                     value={rule.operator}
@@ -445,9 +362,7 @@ function App() {
                 </div>
 
                 <div>
-                  <label className="block mb-2 font-medium">
-                    Threshold Value
-                  </label>
+                  <label className="block mb-2 font-medium">Threshold Value</label>
                   <input
                     type="number"
                     name="thresholdValue"
@@ -480,9 +395,7 @@ function App() {
             )}
 
             <div>
-              <label className="block mb-2 font-medium">
-                Severity
-              </label>
+              <label className="block mb-2 font-medium">Severity</label>
               <select
                 name="severity"
                 value={rule.severity}
@@ -501,16 +414,11 @@ function App() {
                 type="checkbox"
                 name="enabled"
                 checked={rule.enabled}
-                onChange={(event) =>
-                  setRule({
-                    ...rule,
-                    enabled: event.target.checked,
-                  })
+                onChange={event =>
+                  setRule({ ...rule, enabled: event.target.checked })
                 }
               />
-              <label className="font-medium">
-                Enable Rule
-              </label>
+              <label className="font-medium">Enable Rule</label>
             </div>
 
             <div className="md:col-span-2">
@@ -521,14 +429,9 @@ function App() {
                 Create Alert Rule
               </button>
             </div>
-
           </form>
 
-          {/* Existing Rules */}
-          <h3 className="text-lg font-bold mt-8 mb-4">
-            Existing Alert Rules
-          </h3>
-
+          <h3 className="text-lg font-bold mt-8 mb-4">Existing Alert Rules</h3>
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead className="bg-slate-100">
@@ -541,9 +444,8 @@ function App() {
                   <th className="p-3">Status</th>
                 </tr>
               </thead>
-
               <tbody>
-                {rules.map((item) => (
+                {rules.map(item => (
                   <tr key={item.id} className="border-b">
                     <td className="p-3">{item.ruleName}</td>
                     <td className="p-3">{item.ruleType}</td>
@@ -553,17 +455,10 @@ function App() {
                     </td>
                     <td className="p-3">{item.severity}</td>
                     <td className="p-3">
-                      <span className={
-                        item.enabled
-                          ? 'text-green-600 font-semibold'
-                          : 'text-red-600 font-semibold'
-                      }>
-                        {item.enabled ? 'ENABLED' : 'DISABLED'}
-                      </span>
+                      {item.enabled ? 'ENABLED' : 'DISABLED'}
                     </td>
                   </tr>
                 ))}
-
                 {rules.length === 0 && (
                   <tr>
                     <td colSpan="6" className="p-4 text-center">
@@ -576,12 +471,8 @@ function App() {
           </div>
         </div>
 
-        {/* Recent Incidents */}
         <div className="bg-white p-6 rounded-xl shadow mt-8">
-          <h2 className="text-xl font-bold mb-4">
-            Recent Incidents
-          </h2>
-
+          <h2 className="text-xl font-bold mb-4">Recent Incidents</h2>
           <div className="overflow-x-auto">
             <table className="w-full text-left">
               <thead className="bg-slate-100">
@@ -593,9 +484,8 @@ function App() {
                   <th className="p-3">Actions</th>
                 </tr>
               </thead>
-
               <tbody>
-                {incidents.map((incident) => (
+                {incidents.map(incident => (
                   <tr key={incident.id} className="border-b">
                     <td className="p-3">{incident.deviceId}</td>
                     <td className="p-3">{incident.title}</td>
@@ -604,18 +494,7 @@ function App() {
                         {incident.severity}
                       </span>
                     </td>
-                    <td className="p-3">
-                      <span className={
-                        incident.status === 'OPEN'
-                          ? 'text-red-600 font-semibold'
-                          : incident.status === 'ACKNOWLEDGED'
-                            ? 'text-blue-600 font-semibold'
-                            : 'text-green-600 font-semibold'
-                      }>
-                        {incident.status}
-                      </span>
-                    </td>
-
+                    <td className="p-3">{incident.status}</td>
                     <td className="p-3 space-x-2">
                       {incident.status === 'OPEN' && (
                         <button
@@ -637,7 +516,6 @@ function App() {
                     </td>
                   </tr>
                 ))}
-
                 {incidents.length === 0 && (
                   <tr>
                     <td colSpan="5" className="p-4 text-center">
@@ -649,7 +527,6 @@ function App() {
             </table>
           </div>
         </div>
-
       </div>
     </div>
   )
